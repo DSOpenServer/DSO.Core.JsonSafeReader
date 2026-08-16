@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JsonSafeReader — Hedefe giden, gerisini atlayan JSON okuyucu</title>
+<meta name="description" content="System.Text.Json üzerine inşa edilmiş, sıfır bağımlılıklı, streaming ve chunk-safe .NET JSON okuma kütüphanesi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0A1220;
+    --ink-2:#101B2E;
+    --ink-3:#0D1626;
+    --line:#22314A;
+    --line-soft:#182338;
+    --text:#E9EEF7;
+    --muted:#8FA0BE;
+    --muted-dim:#5D6E8C;
+    --amber:#FFB454;
+    --amber-dim:#8A6A38;
+    --mint:#5EEAD4;
+    --coral:#FF7A7A;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--amber); color:#0A1220; }
+  h1,h2,h3,h4{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  code, pre, .mono{
+    font-family:'IBM Plex Mono', monospace;
+  }
+  a{ color:inherit; }
+  img{max-width:100%;}
+
+  .wrap{
+    max-width:1120px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* ---------- top nav ---------- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(10,18,32,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:64px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:'Space Grotesk'; font-weight:600; font-size:16px; }
+  .brand .dot{ width:9px; height:9px; border-radius:2px; background:var(--amber); box-shadow:0 0 12px var(--amber);}
+  .navlinks{ display:flex; gap:28px; font-size:14px; color:var(--muted); }
+  .navlinks a{ text-decoration:none; transition:color .15s; }
+  .navlinks a:hover{ color:var(--amber); }
+  .nav-cta{
+    font-size:13px; font-family:'IBM Plex Mono'; color:var(--text);
+    border:1px solid var(--line); padding:8px 14px; border-radius:8px;
+    text-decoration:none; display:flex; align-items:center; gap:8px;
+    transition:border-color .15s, color .15s;
+  }
+  .nav-cta:hover{ border-color:var(--amber); color:var(--amber); }
+  @media (max-width:760px){ .navlinks{display:none;} }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    padding:96px 0 72px;
+    overflow:hidden;
+    border-bottom:1px solid var(--line-soft);
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(255,180,84,0.08), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(94,234,212,0.06), transparent 55%);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono'; font-size:12.5px; color:var(--amber);
+    letter-spacing:0.04em; display:flex; align-items:center; gap:10px; margin-bottom:22px;
+  }
+  .eyebrow .rule{ width:28px; height:1px; background:var(--amber-dim); }
+  .hero h1{
+    font-size:56px; line-height:1.06; max-width:820px; color:var(--text);
+  }
+  .hero h1 .hl{ color:var(--amber); }
+  .hero p.lead{
+    max-width:620px; margin-top:24px; font-size:17px; color:var(--muted);
+  }
+  .hero .lead code{ color:var(--mint); background:rgba(94,234,212,0.08); padding:1px 6px; border-radius:4px; font-size:14.5px;}
+  .hero-ctas{ display:flex; gap:14px; margin-top:34px; flex-wrap:wrap; }
+  .btn{
+    font-family:'IBM Plex Mono'; font-size:13.5px; padding:12px 20px; border-radius:8px;
+    text-decoration:none; display:inline-flex; align-items:center; gap:9px;
+    transition:transform .15s, box-shadow .15s, border-color .15s, background .15s;
+  }
+  .btn-primary{ background:var(--amber); color:#12100A; font-weight:600; }
+  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 8px 24px rgba(255,180,84,0.25); }
+  .btn-ghost{ border:1px solid var(--line); color:var(--text); }
+  .btn-ghost:hover{ border-color:var(--muted); }
+
+  /* signature visual: byte stream / chunk gate */
+  .stream-rig{
+    margin-top:64px;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:linear-gradient(180deg, var(--ink-2), var(--ink-3));
+    overflow:hidden;
+  }
+  .stream-rig .rig-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 18px; border-bottom:1px solid var(--line-soft);
+    font-family:'IBM Plex Mono'; font-size:12px; color:var(--muted-dim);
+  }
+  .rig-head .dots{ display:flex; gap:6px; }
+  .rig-head .dots span{ width:8px; height:8px; border-radius:50%; background:var(--line); }
+  .stream-track{
+    position:relative;
+    height:190px;
+    overflow:hidden;
+    display:flex; align-items:center;
+  }
+  .stream-track::before, .stream-track::after{
+    content:''; position:absolute; top:0; bottom:0; width:60px; z-index:3;
+  }
+  .stream-track::before{ left:0; background:linear-gradient(90deg, var(--ink-2), transparent); }
+  .stream-track::after{ right:0; background:linear-gradient(270deg, var(--ink-2), transparent); }
+
+  .gate{
+    position:absolute; left:50%; top:0; bottom:0; width:140px; margin-left:-70px;
+    border-left:1px dashed var(--line); border-right:1px dashed var(--line);
+    background:rgba(255,180,84,0.04);
+    z-index:2;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .gate-label{
+    position:absolute; top:10px; left:50%; transform:translateX(-50%);
+    font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--amber); letter-spacing:0.05em;
+    white-space:nowrap;
+  }
+  .gate-icon{ font-size:22px; opacity:0.9; }
+
+  .chunk-lane{ position:relative; width:100%; height:100%; }
+  .chunk{
+    position:absolute; top:50%; transform:translateY(-50%);
+    font-family:'IBM Plex Mono'; font-size:12px;
+    padding:10px 14px; border-radius:7px; white-space:nowrap;
+    border:1px solid var(--line);
+    background:var(--ink-3); color:var(--muted-dim);
+    animation:travel 9s linear infinite;
+  }
+  .chunk.target{ color:#12100A; border-color:var(--amber); }
+  .chunk .k{ opacity:0.65; }
+  @keyframes travel{
+    0%{ left:-220px; opacity:0; }
+    6%{ opacity:1; }
+    45%{ opacity:1; filter:none; }
+    50%{ filter:none; }
+    52%{ opacity: var(--fade-op, 1); }
+    100%{ left:110%; opacity: var(--fade-op, 1); }
+  }
+  .chunk.skip{ --fade-op:0.22; }
+  .chunk.target{ animation-name:travel-target; }
+  @keyframes travel-target{
+    0%{ left:-220px; opacity:0; background:var(--ink-3); color:var(--muted-dim); border-color:var(--line);}
+    6%{ opacity:1; }
+    46%{ background:var(--ink-3); color:var(--muted-dim); border-color:var(--line);}
+    50%{ background:var(--amber); color:#12100A; border-color:var(--amber); box-shadow:0 0 22px rgba(255,180,84,0.45); }
+    54%{ background:var(--amber); color:#12100A; border-color:var(--amber);}
+    100%{ left:110%; background:var(--amber); color:#12100A; border-color:var(--amber);}
+  }
+
+  .stream-foot{
+    display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap;
+    padding:14px 18px; border-top:1px solid var(--line-soft);
+    font-family:'IBM Plex Mono'; font-size:11.5px; color:var(--muted-dim);
+  }
+  .stream-foot b{ color:var(--mint); font-weight:500; }
+
+  @media (max-width:760px){
+    .hero h1{ font-size:36px; }
+    .stream-track{ height:150px; }
+  }
+
+  /* ---------- section scaffolding ---------- */
+  section{ padding:88px 0; border-bottom:1px solid var(--line-soft); }
+  .tag{
+    font-family:'IBM Plex Mono'; font-size:12px; color:var(--muted-dim);
+    margin-bottom:14px; display:block;
+  }
+  .tag::before{ content:'// '; color:var(--amber-dim); }
+  h2.h{ font-size:30px; max-width:640px; }
+  .section-intro{ color:var(--muted); max-width:620px; margin-top:14px; font-size:15.5px; }
+
+  /* why / flow */
+  .flow-compare{
+    display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:44px;
+  }
+  @media (max-width:800px){ .flow-compare{ grid-template-columns:1fr; } }
+  .flow-card{
+    border:1px solid var(--line); border-radius:var(--radius); padding:24px;
+    background:var(--ink-2);
+  }
+  .flow-card h4{ font-size:14px; font-family:'IBM Plex Mono'; font-weight:500; margin-bottom:18px; display:flex; align-items:center; gap:8px;}
+  .flow-card.bad h4{ color:var(--coral); }
+  .flow-card.good h4{ color:var(--mint); }
+  .flow-steps{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+  .flow-steps li{
+    font-family:'IBM Plex Mono'; font-size:13px; color:var(--muted);
+    padding:10px 0 10px 22px; border-left:1px solid var(--line); position:relative;
+  }
+  .flow-steps li::before{
+    content:''; position:absolute; left:-4px; top:16px; width:7px; height:7px; border-radius:50%;
+    background:var(--line-soft); border:1px solid var(--muted-dim);
+  }
+  .flow-card.bad .flow-steps li::before{ border-color:var(--coral); }
+  .flow-card.good .flow-steps li::before{ border-color:var(--mint); }
+  .flow-steps li:last-child{ color:var(--text); font-weight:500; }
+  .flow-card.bad .flow-steps li:last-child{ color:var(--coral); }
+  .flow-card.good .flow-steps li:last-child{ color:var(--mint); }
+  .flow-steps li.skip{ color:var(--muted-dim); text-decoration:line-through; opacity:0.6; }
+
+  /* feature grid */
+  .grid-features{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:1px;
+    margin-top:48px; background:var(--line-soft);
+    border:1px solid var(--line-soft); border-radius:var(--radius); overflow:hidden;
+  }
+  @media (max-width:900px){ .grid-features{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:600px){ .grid-features{ grid-template-columns:1fr; } }
+  .feature{
+    background:var(--ink-2); padding:26px 22px; min-height:150px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .feature .ic{ font-size:20px; }
+  .feature h4{ font-size:15px; font-weight:600; }
+  .feature p{ margin:0; font-size:13.5px; color:var(--muted); }
+
+  /* architecture diagram */
+  .arch-diagram{
+    margin-top:48px; border:1px solid var(--line); border-radius:var(--radius);
+    background:var(--ink-2); padding:36px; overflow-x:auto;
+  }
+  .arch-diagram pre{
+    margin:0; font-size:13px; color:var(--mint); line-height:1.55;
+    white-space:pre;
+  }
+  .arch-diagram pre .dim{ color:var(--muted-dim); }
+  .arch-diagram pre .amb{ color:var(--amber); }
+
+  /* comparison table */
+  table.cmp{
+    width:100%; border-collapse:collapse; margin-top:44px;
+    font-size:14px; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+  }
+  table.cmp thead th{
+    text-align:left; background:var(--ink-2); color:var(--muted);
+    font-family:'IBM Plex Mono'; font-weight:500; font-size:12.5px;
+    padding:14px 18px; border-bottom:1px solid var(--line);
+  }
+  table.cmp td{ padding:13px 18px; border-bottom:1px solid var(--line-soft); color:var(--text); }
+  table.cmp tbody tr:last-child td{ border-bottom:none; }
+  table.cmp td.yes{ color:var(--mint); font-family:'IBM Plex Mono'; }
+  table.cmp td.no{ color:var(--muted-dim); font-family:'IBM Plex Mono'; }
+  table.cmp td:first-child{ color:var(--muted); }
+
+  /* code tabs */
+  .code-tabs{ margin-top:48px; }
+  .tab-bar{ display:flex; gap:2px; flex-wrap:wrap; margin-bottom:0; }
+  .tab-btn{
+    font-family:'IBM Plex Mono'; font-size:12.5px; color:var(--muted-dim);
+    background:var(--ink-2); border:1px solid var(--line); border-bottom:none;
+    padding:11px 16px; cursor:pointer; border-radius:8px 8px 0 0;
+    transition:color .15s, background .15s;
+  }
+  .tab-btn.active{ color:var(--amber); background:var(--ink-3); }
+  .tab-panels{
+    border:1px solid var(--line); border-radius:0 8px 8px 8px; background:var(--ink-3);
+  }
+  .tab-panel{ display:none; padding:26px; }
+  .tab-panel.active{ display:block; }
+  .tab-panel h5{
+    font-family:'IBM Plex Mono'; font-size:12px; color:var(--muted); font-weight:500;
+    margin-bottom:14px; letter-spacing:0.02em;
+  }
+  pre.code{
+    margin:0; font-family:'IBM Plex Mono'; font-size:13px; line-height:1.65;
+    color:#D8E1F0; overflow-x:auto; white-space:pre;
+  }
+  pre.code .kw{ color:#FF9E64; }
+  pre.code .ty{ color:var(--mint); }
+  pre.code .str{ color:#C3E88D; }
+  pre.code .cm{ color:var(--muted-dim); font-style:italic; }
+  pre.code .fn{ color:var(--amber); }
+
+  /* api reference */
+  .api-list{ margin-top:44px; display:flex; flex-direction:column; gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:var(--radius); overflow:hidden;}
+  .api-group{ background:var(--ink-2); }
+  .api-group summary{
+    cursor:pointer; padding:18px 22px; font-family:'IBM Plex Mono'; font-size:13.5px;
+    color:var(--text); list-style:none; display:flex; align-items:center; justify-content:space-between;
+  }
+  .api-group summary::-webkit-details-marker{ display:none; }
+  .api-group summary .arrow{ color:var(--muted-dim); transition:transform .15s; font-size:11px;}
+  .api-group[open] summary .arrow{ transform:rotate(90deg); color:var(--amber);}
+  .api-group summary .count{ color:var(--muted-dim); font-size:11.5px; margin-left:10px;}
+  .api-body{ padding:0 22px 22px; }
+  .api-body pre{ margin:0; font-family:'IBM Plex Mono'; font-size:12.5px; color:var(--muted); line-height:1.8;}
+  .api-body pre .m{ color:var(--mint); }
+
+  /* use-case grid */
+  .usecase-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:44px; }
+  @media (max-width:900px){ .usecase-grid{ grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .usecase-grid{ grid-template-columns:1fr;} }
+  .usecase{
+    border:1px solid var(--line); border-radius:var(--radius); padding:20px;
+    background:var(--ink-2);
+  }
+  .usecase .n{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--amber-dim); }
+  .usecase h4{ font-size:14.5px; margin-top:8px; }
+  .usecase p{ font-size:13px; color:var(--muted); margin:8px 0 0; }
+
+  /* footer */
+  footer{ padding:56px 0 64px; }
+  .foot-grid{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:32px; }
+  .foot-brand p{ color:var(--muted-dim); font-size:13px; max-width:320px; margin-top:10px; }
+  .foot-links{ display:flex; gap:56px; flex-wrap:wrap; }
+  .foot-col h5{ font-family:'IBM Plex Mono'; font-size:12px; color:var(--muted-dim); font-weight:500; margin-bottom:14px; }
+  .foot-col a{ display:block; font-size:13.5px; color:var(--muted); text-decoration:none; margin-bottom:10px; }
+  .foot-col a:hover{ color:var(--amber); }
+  .foot-bottom{
+    margin-top:56px; padding-top:24px; border-top:1px solid var(--line-soft);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    font-family:'IBM Plex Mono'; font-size:11.5px; color:var(--muted-dim);
+  }
+
+  .reveal{ opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    .chunk, .reveal{ animation:none !important; transition:none !important; opacity:1 !important; transform:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> JsonSafeReader</div>
+    <div class="navlinks">
+      <a href="#why">Neden</a>
+      <a href="#features">Özellikler</a>
+      <a href="#architecture">Mimari</a>
+      <a href="#usage">Kullanım</a>
+      <a href="#api">API</a>
+    </div>
+    <a class="nav-cta" href="https://github.com/DSOpenServer/DSO.Core.JsonSafeReader" target="_blank" rel="noopener">
+      ★ GitHub'da görüntüle
+    </a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><span class="rule"></span> DSO.Core.JsonSafeReader &nbsp;·&nbsp; .NET &nbsp;·&nbsp; System.Text.Json tabanlı</div>
+    <h1>Parse etmek zorunda olmadığın <span class="hl">şeyi parse etme.</span></h1>
+    <p class="lead">
+      Büyük JSON dokümanlarının tamamını deserialize etmeden yalnızca ihtiyaç duyduğun alanları okuyan,
+      streaming, chunk-safe ve sıfır üçüncü parti bağımlılığa sahip hafif bir .NET okuma katmanı.
+      Temelde <code>Utf8JsonReader</code> çalışır.
+    </p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="#usage">Kullanıma bak →</a>
+      <a class="btn btn-ghost" href="https://github.com/DSOpenServer/DSO.Core.JsonSafeReader" target="_blank" rel="noopener">Kaynak kodu</a>
+    </div>
+
+    <div class="stream-rig reveal" id="rig">
+      <div class="rig-head">
+        <span>stream.json → JsonSafeReader.ReadJsonFromStreamAsync(["customer"])</span>
+        <div class="dots"><span></span><span></span><span></span></div>
+      </div>
+      <div class="stream-track">
+        <div class="gate">
+          <div class="gate-label">target: customer</div>
+          <div class="gate-icon">🎯</div>
+        </div>
+        <div class="chunk-lane" id="lane"></div>
+      </div>
+      <div class="stream-foot">
+        <span>buffer: <b>4096 B</b> başlangıç → <b>16 MB</b> sınır</span>
+        <span>skip edilenler heap'e hiç <b>materialize olmaz</b></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="why">
+  <div class="wrap">
+    <span class="tag">neden</span>
+    <h2 class="h">Standart deserialize akışı, ihtiyacın olmayan her byte'ı da işler</h2>
+    <p class="section-intro">
+      Elinde <code style="color:var(--mint)">metadata</code>, <code style="color:var(--mint)">orders</code>,
+      <code style="color:var(--mint)">logs</code>, <code style="color:var(--mint)">attachments</code> gibi
+      alanlar barındıran büyük bir JSON varsa ve uygulamanın tek ihtiyacı <code style="color:var(--amber)">customer</code>
+      alanıysa, geri kalan milyonlarca byte'ı parse edip bellekte tutmaya gerek yok.
+    </p>
+
+    <div class="flow-compare">
+      <div class="flow-card bad">
+        <h4>✕ Geleneksel deserialize</h4>
+        <ul class="flow-steps">
+          <li>Read Entire Document</li>
+          <li>Parse Entire JSON</li>
+          <li>Deserialize Object</li>
+          <li>Use Required Property</li>
+        </ul>
+      </div>
+      <div class="flow-card good">
+        <h4>✓ JsonSafeReader</h4>
+        <ul class="flow-steps">
+          <li class="skip">metadata → Skip</li>
+          <li class="skip">orders → Skip</li>
+          <li class="skip">logs → Skip</li>
+          <li>customer → Deserialize / Extract</li>
+        </ul>
+      </div>
+    </div>
+
+    <table class="cmp">
+      <thead>
+        <tr><th>Özellik</th><th>Geleneksel Deserialize</th><th>JsonSafeReader</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Tüm JSON'u parse etme</td><td>Genellikle</td><td class="yes">Gerekmeyebilir</td></tr>
+        <tr><td>Target property erişimi</td><td>Sonradan erişim</td><td class="yes">Doğrudan aranabilir</td></tr>
+        <tr><td>Stream desteği</td><td>Senaryoya bağlı</td><td class="yes">✅</td></tr>
+        <tr><td>Chunk parsing</td><td class="no">✕</td><td class="yes">✅</td></tr>
+        <tr><td><code>JsonReaderState</code> devamlılığı</td><td class="no">✕</td><td class="yes">✅</td></tr>
+        <tr><td><code>ArrayPool</code> kullanımı</td><td>Genellikle yok</td><td class="yes">✅</td></tr>
+        <tr><td>Property skip</td><td>Sınırlı</td><td class="yes">✅</td></tr>
+        <tr><td>Doğrudan <code>Deserialize&lt;T&gt;</code></td><td>—</td><td class="yes">✅</td></tr>
+        <tr><td>max buffer limiti</td><td>Genellikle yok</td><td class="yes">✅</td></tr>
+        <tr><td>Invalid UTF-8 telemetry</td><td>Genellikle yok</td><td class="yes">✅</td></tr>
+        <tr><td>Üçüncü parti bağımlılık</td><td>—</td><td class="no">✕ Yok</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <span class="tag">öne çıkan özellikler</span>
+    <h2 class="h">Tek API altında birleşen hız, düşük bellek ve dayanıklılık</h2>
+
+    <div class="grid-features">
+      <div class="feature"><div class="ic">🚀</div><h4>Target-driven parsing</h4><p>Yalnızca belirlediğin property'leri okur, geri kalanını <code style="color:var(--muted)">reader.Skip()</code> ile geçer.</p></div>
+      <div class="feature"><div class="ic">🌊</div><h4>Chunk-based streaming</h4><p>4096 byte'lık parçalar halinde okur; tüm stream'i tek seferde belleğe almaz.</p></div>
+      <div class="feature"><div class="ic">🧩</div><h4>JsonReaderState devamlılığı</h4><p>Bir token chunk sınırında bölünse bile parser state kaybolmaz, güvenle devam eder.</p></div>
+      <div class="feature"><div class="ic">♻️</div><h4>ArrayPool&lt;byte&gt;</h4><p>Streaming API'lerinde buffer'lar pool'dan kiralanır, iş bitince iade edilir.</p></div>
+      <div class="feature"><div class="ic">⚡</div><h4>Stack allocation</h4><p>1024 byte'a kadar küçük içerikler için <code style="color:var(--muted)">stackalloc</code> kullanılır, heap baskısı azalır.</p></div>
+      <div class="feature"><div class="ic">🔒</div><h4>maxBufferSize koruması</h4><p>Varsayılan 16 MB sınırı; aşırı büyük bir token sınırsız buffer büyümesine yol açamaz.</p></div>
+      <div class="feature"><div class="ic">🛡️</div><h4>Geçersiz UTF-8 toleransı</h4><p>Bozuk byte dizileri <code style="color:var(--muted)">U+FFFD</code> ile değiştirilir, uygulama çökmez.</p></div>
+      <div class="feature"><div class="ic">📊</div><h4>Invalid UTF-8 telemetry</h4><p>Kaç geçersiz sequence tespit edildiği sayılır ve <code style="color:var(--muted)">Trace.TraceWarning</code> ile bildirilir.</p></div>
+      <div class="feature"><div class="ic">📦</div><h4>UTF-8 BOM desteği</h4><p><code style="color:var(--muted)">EF BB BF</code> ile başlayan içerikler otomatik tespit edilip temizlenir.</p></div>
+      <div class="feature"><div class="ic">💬</div><h4>JSON comment desteği</h4><p><code style="color:var(--muted)">CommentHandling.Skip</code> sayesinde yorum satırı içeren JSON'lar da tolere edilir.</p></div>
+      <div class="feature"><div class="ic">➕</div><h4>Trailing comma desteği</h4><p><code style="color:var(--muted)">AllowTrailingCommas</code> hem streaming hem non-streaming yolda tutarlı çalışır.</p></div>
+      <div class="feature"><div class="ic">🎯</div><h4>Case-insensitive matching</h4><p><code style="color:var(--muted)">customer</code>, <code style="color:var(--muted)">Customer</code>, <code style="color:var(--muted)">CUSTOMER</code> aynı hedef sayılır.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="wrap">
+    <span class="tag">mimari</span>
+    <h2 class="h">Doğrudan .NET'in düşük seviyeli JSON API'leri üzerine kurulu</h2>
+    <p class="section-intro">
+      Kütüphane kendi JSON parser'ını icat etmez; hız ve <code style="color:var(--mint)">Span&lt;byte&gt;</code> desteği için
+      doğrudan <code style="color:var(--mint)">Utf8JsonReader</code>'a dayanır. Namespace: <code style="color:var(--amber)">DSO.Core.JsonSafeReader</code>,
+      ana sınıf: <code style="color:var(--amber)">JsonSafeReader</code>.
+    </p>
+    <div class="arch-diagram">
+<pre>            <span class="amb">┌─────────────────────┐</span>
+            <span class="amb">│     JsonSafeReader  │</span>
+            <span class="amb">└──────────┬──────────┘</span>
+                       <span class="dim">│</span>
+      ┌────────────────┼────────────────┐
+      │                │                │
+      ▼                ▼                ▼
+String Input      Byte Input       Stream Input
+      │                │                │
+      └────────────────┼────────────────┘
+                       ▼
+               <span class="amb">Utf8JsonReader</span>
+                       <span class="dim">│</span>
+            ┌──────────┴──────────┐
+            │                     │
+            ▼                     ▼
+     Property Filter        Exclude Filter
+            │                     │
+            └──────────┬──────────┘
+                       ▼
+             Target JSON Element
+                       <span class="dim">│</span>
+            ┌──────────┴──────────┐
+            │                     │
+            ▼                     ▼
+     JsonDocument          Direct Deserialize&lt;T&gt;</pre>
+    </div>
+
+    <div class="usecase-grid">
+      <div class="usecase"><div class="n">01</div><h4>Büyük JSON dosyaları</h4><p>100 MB — 1 GB+ boyutundaki kaynaklarda yalnızca gereken alanların okunması.</p></div>
+      <div class="usecase"><div class="n">02</div><h4>Büyük API response'ları</h4><p>Devasa bir REST response'undan tek bir property'nin çıkarılması.</p></div>
+      <div class="usecase"><div class="n">03</div><h4>Log processing</h4><p>Büyük JSON log dosyalarından yalnızca ilgili alanların ayıklanması.</p></div>
+      <div class="usecase"><div class="n">04</div><h4>ETL / Data pipeline</h4><p>JSON'un belirli bölümlerinin başka sistemlere aktarılması.</p></div>
+      <div class="usecase"><div class="n">05</div><h4>Background worker</h4><p>Uzun süre çalışan servislerde allocation ve memory pressure'ın azaltılması.</p></div>
+      <div class="usecase"><div class="n">06</div><h4>Configuration okuma</h4><p><code style="color:var(--muted)">appsettings.json</code> ya da özel config dosyalarının section bazlı okunması.</p></div>
+      <div class="usecase"><div class="n">07</div><h4>Network streaming</h4><p>Stream olarak gelen JSON'un tamamını belleğe almadan işlenmesi.</p></div>
+      <div class="usecase"><div class="n">08</div><h4>API gateway / yüksek throughput</h4><p>Çok sayıda JSON request'inin düşük GC baskısıyla karşılanması.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="usage">
+  <div class="wrap">
+    <span class="tag">kullanım</span>
+    <h2 class="h">Birkaç satırda hedefe git</h2>
+    <p class="section-intro">Kaynak kodu projene dahil et: <code style="color:var(--mint)">using DSO.Core.JsonSafeReader;</code></p>
+
+    <div class="code-tabs">
+      <div class="tab-bar" id="tabbar">
+        <button class="tab-btn active" data-tab="t1">String'den okuma</button>
+        <button class="tab-btn" data-tab="t2">Generic deserialize</button>
+        <button class="tab-btn" data-tab="t3">Byte array</button>
+        <button class="tab-btn" data-tab="t4">Stream</button>
+        <button class="tab-btn" data-tab="t5">Exclude</button>
+        <button class="tab-btn" data-tab="t6">appsettings.json</button>
+      </div>
+      <div class="tab-panels">
+
+        <div class="tab-panel active" id="t1">
+          <h5>1 · Yalnızca ihtiyacın olan property'yi oku</h5>
+<pre class="code"><span class="kw">string</span> json = <span class="str">"""
+{
+    "customer": { "Id": 101, "Name": "Ayşe Yılmaz" },
+    "order":    { "OrderId": 5001, "Total": 199.90 }
+}
+"""</span>;
+
+<span class="ty">JsonElement</span>? customer =
+    <span class="ty">JsonSafeReader</span>.<span class="fn">ReadJsonFromString</span>(
+        json,
+        <span class="kw">new</span>[] { <span class="str">"customer"</span> });</pre>
+        </div>
+
+        <div class="tab-panel" id="t2">
+          <h5>2 · JSON'u doğrudan bir tipe deserialize et</h5>
+<pre class="code"><span class="kw">public class</span> <span class="ty">Customer</span>
+{
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="str">string.Empty</span>;
+}
+
+<span class="ty">Customer</span>? customer =
+    <span class="ty">JsonSafeReader</span>.<span class="fn">DeserializeFromString</span>&lt;<span class="ty">Customer</span>&gt;(
+        json,
+        <span class="kw">new</span>[] { <span class="str">"customer"</span> });
+
+<span class="cm">// JSON → JsonDocument → JsonElement → GetRawText() → Deserialize
+// zincirini atlar; doğrudan JsonSerializer.Deserialize(ref reader, options) kullanır.</span></pre>
+        </div>
+
+        <div class="tab-panel" id="t3">
+          <h5>3 · Byte array'den okuma</h5>
+<pre class="code"><span class="kw">byte</span>[] jsonBytes = <span class="ty">Encoding</span>.UTF8.<span class="fn">GetBytes</span>(json);
+
+<span class="ty">JsonElement</span>? customer =
+    <span class="ty">JsonSafeReader</span>.<span class="fn">ReadJsonFromBytes</span>(
+        jsonBytes,
+        <span class="kw">new</span>[] { <span class="str">"customer"</span> });</pre>
+        </div>
+
+        <div class="tab-panel" id="t4">
+          <h5>4 · Stream'den doğrudan tipe deserialize</h5>
+<pre class="code"><span class="kw">await using</span> <span class="ty">FileStream</span> stream =
+    <span class="ty">File</span>.<span class="fn">OpenRead</span>(<span class="str">"large-data.json"</span>);
+
+<span class="ty">Customer</span>? customer =
+    <span class="kw">await</span> <span class="ty">JsonSafeReader</span>.<span class="fn">DeserializeFromStreamAsync</span>&lt;<span class="ty">Customer</span>&gt;(
+        stream,
+        <span class="kw">new</span>[] { <span class="str">"customer"</span> });
+
+<span class="cm">// büyük token'lar için opsiyonel limit:
+// maxBufferSize: 8 * 1024 * 1024</span></pre>
+        </div>
+
+        <div class="tab-panel" id="t5">
+          <h5>5 · Belirli alanları atla</h5>
+<pre class="code"><span class="ty">JsonElement</span>? result =
+    <span class="ty">JsonSafeReader</span>.<span class="fn">ReadJsonFromString</span>(
+        json,
+        <span class="ty">Array</span>.Empty&lt;<span class="kw">string</span>&gt;(),
+        <span class="str">"logs"</span>, <span class="str">"attachments"</span>, <span class="str">"audit"</span>);
+
+<span class="cm">// belirtilen property'ler reader.Skip() ile geçilir,
+// büyük alt ağaçlar application seviyesinde hiç oluşmaz.</span></pre>
+        </div>
+
+        <div class="tab-panel" id="t6">
+          <h5>6 · appsettings.json'dan section okuma</h5>
+<pre class="code"><span class="ty">JsonElement</span> settings =
+    <span class="ty">JsonSafeReader</span>.<span class="fn">GetAppSetting</span>();
+
+<span class="ty">JsonElement</span>? database =
+    <span class="ty">JsonSafeReader</span>.<span class="fn">ReadSectionFromAppSetting</span>(<span class="str">"Database"</span>);
+
+<span class="cm">// async ve dosya adı belirtilen varyantlar da mevcuttur:
+// GetAppSettingWithFileNameAsync("production")</span></pre>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="reliability">
+  <div class="wrap">
+    <span class="tag">güvenlik ve dayanıklılık</span>
+    <h2 class="h">"Safe" yalnızca exception yakalamak değil</h2>
+    <p class="section-intro">Girdi, birden fazla katmandan geçerek işlenir — her katman bir sınıf hatasını önceden kapatır.</p>
+    <div class="arch-diagram" style="margin-top:36px;">
+<pre>Input
+ <span class="dim">│</span>
+ ├── Null / Empty validation
+ <span class="dim">│</span>
+ ├── BOM handling
+ <span class="dim">│</span>
+ ├── UTF-8 fallback              <span class="dim">→ U+FFFD + Trace warning</span>
+ <span class="dim">│</span>
+ ├── Invalid UTF-8 tracking
+ <span class="dim">│</span>
+ ├── JSON structural validation
+ <span class="dim">│</span>
+ ├── Chunk state preservation    <span class="dim">→ JsonReaderState + BytesConsumed</span>
+ <span class="dim">│</span>
+ ├── Buffer limit                <span class="amb">→ maxBufferSize (default 16 MB)</span>
+ <span class="dim">│</span>
+ └── Meaningful exceptions        <span class="dim">→ FileNotFoundException / ArgumentException / JsonException</span></pre>
+    </div>
+  </div>
+</section>
+
+<section id="api">
+  <div class="wrap">
+    <span class="tag">api referansı</span>
+    <h2 class="h">Namespace: <span style="color:var(--amber)">DSO.Core.JsonSafeReader</span></h2>
+
+    <div class="api-list">
+      <details class="api-group" open>
+        <summary>JSON Element Reading <span class="count">3 metod</span> <span class="arrow">▸</span></summary>
+        <div class="api-body">
+<pre><span class="m">ReadJsonFromString</span>(string jsonString, string[] targetElements, params string[] excludeElementNames)
+<span class="m">ReadJsonFromBytes</span>(ReadOnlySpan&lt;byte&gt; jsonBytes, string[] targetElements, params string[] excludeElementNames)
+<span class="m">ReadJsonFromStreamAsync</span>(Stream stream, string[] targetElements, string[]? excludeElementNames = null, int maxBufferSize = ...)</pre>
+        </div>
+      </details>
+
+      <details class="api-group">
+        <summary>Generic Deserialization <span class="count">3 metod</span> <span class="arrow">▸</span></summary>
+        <div class="api-body">
+<pre><span class="m">DeserializeFromString</span>&lt;T&gt;(string jsonString, string[] targetElements, string[]? excludeElementNames = null, JsonSerializerOptions? options = null)
+<span class="m">DeserializeFromBytes</span>&lt;T&gt;(byte[] jsonBytes, string[] targetElements, string[]? excludeElementNames = null, JsonSerializerOptions? options = null)
+<span class="m">DeserializeFromStreamAsync</span>&lt;T&gt;(Stream stream, string[] targetElements, string[]? excludeElementNames = null, JsonSerializerOptions? options = null, int maxBufferSize = ...)</pre>
+        </div>
+      </details>
+
+      <details class="api-group">
+        <summary>Section Reading <span class="count">3 metod</span> <span class="arrow">▸</span></summary>
+        <div class="api-body">
+<pre><span class="m">ReadSectionAsElement</span>(string jsonString, string targetPropertyName)
+<span class="m">ReadSectionAsElementFromFilePath</span>(string filePath, string targetPropertyName)
+<span class="m">ReadSectionAsElementFromFilePathAsync</span>(string filePath, string targetPropertyName, int maxBufferSize = ...)</pre>
+        </div>
+      </details>
+
+      <details class="api-group">
+        <summary>App Settings <span class="count">8 metod</span> <span class="arrow">▸</span></summary>
+        <div class="api-body">
+<pre><span class="m">GetAppSetting</span>()
+<span class="m">GetAppSettingAsync</span>()
+<span class="m">GetAppSetting</span>(string filePath)
+<span class="m">GetAppSettingAsync</span>(string filePath)
+<span class="m">GetAppSettingAsync</span>(byte[] jsonBytes)
+<span class="m">GetAppSettingWithFileNameAsync</span>(string fileName)
+<span class="m">ReadSectionFromAppSetting</span>(string name)
+<span class="m">ReadSectionFromAppSettingAsync</span>(string name)</pre>
+        </div>
+      </details>
+
+      <details class="api-group">
+        <summary>Project Settings <span class="count">4 metod</span> <span class="arrow">▸</span></summary>
+        <div class="api-body">
+<pre><span class="m">GetProjectSetting</span>()
+<span class="m">GetProjectSettingAsync</span>()
+<span class="m">ReadSectionFromProjectSetting</span>(string name)
+<span class="m">ReadSectionFromProjectSettingAsync</span>(string name)</pre>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="install" style="border-bottom:none;">
+  <div class="wrap">
+    <span class="tag">kurulum</span>
+    <h2 class="h">Bağımsız, hafif, kaynak kodu üzerinden dahil edilir</h2>
+    <p class="section-intro">
+      Harici bir JSON parser ya da üçüncü parti framework gerekmez — tüm işleme <code style="color:var(--mint)">System.Text.Json</code>
+      üzerinden yapılır. Kaynak kodunu projene dahil et:
+    </p>
+    <div class="code-tabs" style="margin-top:28px;">
+      <div class="tab-panels">
+        <div class="tab-panel active" style="display:block;">
+<pre class="code"><span class="kw">using</span> <span class="ty">DSO.Core.JsonSafeReader</span>;
+
+<span class="ty">JsonElement</span>? result =
+    <span class="ty">JsonSafeReader</span>.<span class="fn">ReadJsonFromString</span>(
+        json,
+        <span class="kw">new</span>[] { <span class="str">"customer"</span> });</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="brand"><span class="dot"></span> JsonSafeReader</div>
+        <p>Büyük veya streaming JSON kaynaklarından yalnızca ihtiyaç duyulan veriyi memory-conscious ve resilient
+        şekilde okumak için <code style="color:var(--muted)">System.Text.Json</code> üzerine inşa edilmiş yardımcı katman.</p>
+      </div>
+      <div class="foot-links">
+        <div class="foot-col">
+          <h5>Proje</h5>
+          <a href="https://github.com/DSOpenServer/DSO.Core.JsonSafeReader" target="_blank" rel="noopener">GitHub deposu</a>
+          <a href="https://github.com/DSOpenServer/DSO.Core.JsonSafeReader/blob/main/README.md" target="_blank" rel="noopener">README</a>
+          <a href="https://github.com/DSOpenServer/DSO.Core.JsonSafeReader/blob/main/LICENSE" target="_blank" rel="noopener">MIT Lisansı</a>
+        </div>
+        <div class="foot-col">
+          <h5>Kaynak dosyaları</h5>
+          <a href="https://github.com/DSOpenServer/DSO.Core.JsonSafeReader/blob/main/JsonSafeReader.cs" target="_blank" rel="noopener">JsonSafeReader.cs</a>
+          <a href="https://github.com/DSOpenServer/DSO.Core.JsonSafeReader/blob/main/JsonSafeReaderTests.cs" target="_blank" rel="noopener">JsonSafeReaderTests.cs</a>
+        </div>
+        <div class="foot-col">
+          <h5>Organizasyon</h5>
+          <a href="https://github.com/DSOpenServer" target="_blank" rel="noopener">DSOpenServer</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Built with .NET · Powered by DSO.Core.JsonSafeReader</span>
+      <span>MIT License</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Build the animated chunk stream in the hero
+  const lane = document.getElementById('lane');
+  const chunks = [
+    { key:'metadata', size:'2.1 KB', type:'skip' },
+    { key:'orders',   size:'118 KB', type:'skip' },
+    { key:'customer', size:'0.4 KB', type:'target' },
+    { key:'logs',     size:'640 KB', type:'skip' },
+    { key:'audit',    size:'12 KB',  type:'skip' },
+    { key:'attachments', size:'2.3 MB', type:'skip' },
+  ];
+  const laneHeight = 190;
+  const rowCount = 3;
+  chunks.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'chunk ' + (c.type === 'target' ? 'target' : 'skip');
+    el.innerHTML = '<span class="k">"' + c.key + '":</span> ' + c.size;
+    const row = i % rowCount;
+    const topPct = 20 + row * 30;
+    el.style.top = topPct + '%';
+    el.style.animationDelay = (i * 1.6) + 's';
+    lane.appendChild(el);
+  });
+
+  // reveal on scroll
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  // tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      const bar = btn.closest('.tab-bar');
+      const panels = btn.closest('.code-tabs').querySelector('.tab-panels');
+      bar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      panels.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      panels.querySelector('#' + tab).classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
