@@ -46,13 +46,13 @@
   }
   a{ color:inherit; }
   img{max-width:100%;}
-
+ 
   .wrap{
     max-width:1120px;
     margin:0 auto;
     padding:0 32px;
   }
-
+ 
   /* ---------- top nav ---------- */
   .nav{
     position:sticky; top:0; z-index:50;
@@ -77,7 +77,7 @@
   }
   .nav-cta:hover{ border-color:var(--amber); color:var(--amber); }
   @media (max-width:760px){ .navlinks{display:none;} }
-
+ 
   /* ---------- hero ---------- */
   .hero{
     position:relative;
@@ -111,7 +111,7 @@
   .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 8px 24px rgba(255,180,84,0.25); }
   .btn-ghost{ border:1px solid var(--line); color:var(--text); }
   .btn-ghost:hover{ border-color:var(--muted); }
-
+ 
   /* signature visual: byte stream / chunk gate */
   .stream-rig{
     margin-top:64px;
@@ -138,7 +138,7 @@
   }
   .stream-track::before{ left:0; background:linear-gradient(90deg, var(--ink-2), transparent); }
   .stream-track::after{ right:0; background:linear-gradient(270deg, var(--ink-2), transparent); }
-
+ 
   .gate{
     position:absolute; left:50%; top:0; bottom:0; width:140px; margin-left:-70px;
     border-left:1px dashed var(--line); border-right:1px dashed var(--line);
@@ -152,7 +152,7 @@
     white-space:nowrap;
   }
   .gate-icon{ font-size:22px; opacity:0.9; }
-
+ 
   .chunk-lane{ position:relative; width:100%; height:100%; }
   .chunk{
     position:absolute; top:50%; transform:translateY(-50%);
@@ -182,19 +182,19 @@
     54%{ background:var(--amber); color:#12100A; border-color:var(--amber);}
     100%{ left:110%; background:var(--amber); color:#12100A; border-color:var(--amber);}
   }
-
+ 
   .stream-foot{
     display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap;
     padding:14px 18px; border-top:1px solid var(--line-soft);
     font-family:'IBM Plex Mono'; font-size:11.5px; color:var(--muted-dim);
   }
   .stream-foot b{ color:var(--mint); font-weight:500; }
-
+ 
   @media (max-width:760px){
     .hero h1{ font-size:36px; }
     .stream-track{ height:150px; }
   }
-
+ 
   /* ---------- section scaffolding ---------- */
   section{ padding:88px 0; border-bottom:1px solid var(--line-soft); }
   .tag{
@@ -204,7 +204,7 @@
   .tag::before{ content:'// '; color:var(--amber-dim); }
   h2.h{ font-size:30px; max-width:640px; }
   .section-intro{ color:var(--muted); max-width:620px; margin-top:14px; font-size:15.5px; }
-
+ 
   /* why / flow */
   .flow-compare{
     display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:44px;
@@ -232,7 +232,7 @@
   .flow-card.bad .flow-steps li:last-child{ color:var(--coral); }
   .flow-card.good .flow-steps li:last-child{ color:var(--mint); }
   .flow-steps li.skip{ color:var(--muted-dim); text-decoration:line-through; opacity:0.6; }
-
+ 
   /* feature grid */
   .grid-features{
     display:grid; grid-template-columns:repeat(3, 1fr); gap:1px;
@@ -248,7 +248,7 @@
   .feature .ic{ font-size:20px; }
   .feature h4{ font-size:15px; font-weight:600; }
   .feature p{ margin:0; font-size:13.5px; color:var(--muted); }
-
+ 
   /* architecture diagram */
   .arch-diagram{
     margin-top:48px; border:1px solid var(--line); border-radius:var(--radius);
@@ -260,7 +260,7 @@
   }
   .arch-diagram pre .dim{ color:var(--muted-dim); }
   .arch-diagram pre .amb{ color:var(--amber); }
-
+ 
   /* comparison table */
   table.cmp{
     width:100%; border-collapse:collapse; margin-top:44px;
@@ -276,7 +276,7 @@
   table.cmp td.yes{ color:var(--mint); font-family:'IBM Plex Mono'; }
   table.cmp td.no{ color:var(--muted-dim); font-family:'IBM Plex Mono'; }
   table.cmp td:first-child{ color:var(--muted); }
-
+ 
   /* code tabs */
   .code-tabs{ margin-top:48px; }
   .tab-bar{ display:flex; gap:2px; flex-wrap:wrap; margin-bottom:0; }
@@ -305,7 +305,7 @@
   pre.code .str{ color:#C3E88D; }
   pre.code .cm{ color:var(--muted-dim); font-style:italic; }
   pre.code .fn{ color:var(--amber); }
-
+ 
   /* api reference */
   .api-list{ margin-top:44px; display:flex; flex-direction:column; gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:var(--radius); overflow:hidden;}
   .api-group{ background:var(--ink-2); }
@@ -320,7 +320,7 @@
   .api-body{ padding:0 22px 22px; }
   .api-body pre{ margin:0; font-family:'IBM Plex Mono'; font-size:12.5px; color:var(--muted); line-height:1.8;}
   .api-body pre .m{ color:var(--mint); }
-
+ 
   /* use-case grid */
   .usecase-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:44px; }
   @media (max-width:900px){ .usecase-grid{ grid-template-columns:repeat(2,1fr);} }
@@ -332,7 +332,7 @@
   .usecase .n{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--amber-dim); }
   .usecase h4{ font-size:14.5px; margin-top:8px; }
   .usecase p{ font-size:13px; color:var(--muted); margin:8px 0 0; }
-
+ 
   /* footer */
   footer{ padding:56px 0 64px; }
   .foot-grid{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:32px; }
@@ -346,17 +346,17 @@
     display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
     font-family:'IBM Plex Mono'; font-size:11.5px; color:var(--muted-dim);
   }
-
+ 
   .reveal{ opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease; }
   .reveal.in{ opacity:1; transform:translateY(0); }
-
+ 
   @media (prefers-reduced-motion: reduce){
     .chunk, .reveal{ animation:none !important; transition:none !important; opacity:1 !important; transform:none !important; }
   }
 </style>
 </head>
 <body>
-
+ 
 <nav class="nav">
   <div class="wrap">
     <div class="brand"><span class="dot"></span> JsonSafeReader</div>
@@ -372,7 +372,7 @@
     </a>
   </div>
 </nav>
-
+ 
 <header class="hero">
   <div class="wrap">
     <div class="eyebrow"><span class="rule"></span> DSO.Core.JsonSafeReader &nbsp;·&nbsp; .NET &nbsp;·&nbsp; System.Text.Json tabanlı</div>
@@ -386,7 +386,7 @@
       <a class="btn btn-primary" href="#usage">Kullanıma bak →</a>
       <a class="btn btn-ghost" href="https://github.com/DSOpenServer/DSO.Core.JsonSafeReader" target="_blank" rel="noopener">Kaynak kodu</a>
     </div>
-
+ 
     <div class="stream-rig reveal" id="rig">
       <div class="rig-head">
         <span>stream.json → JsonSafeReader.ReadJsonFromStreamAsync(["customer"])</span>
@@ -406,7 +406,7 @@
     </div>
   </div>
 </header>
-
+ 
 <section id="why">
   <div class="wrap">
     <span class="tag">neden</span>
@@ -417,7 +417,7 @@
       alanlar barındıran büyük bir JSON varsa ve uygulamanın tek ihtiyacı <code style="color:var(--amber)">customer</code>
       alanıysa, geri kalan milyonlarca byte'ı parse edip bellekte tutmaya gerek yok.
     </p>
-
+ 
     <div class="flow-compare">
       <div class="flow-card bad">
         <h4>✕ Geleneksel deserialize</h4>
@@ -438,7 +438,7 @@
         </ul>
       </div>
     </div>
-
+ 
     <table class="cmp">
       <thead>
         <tr><th>Özellik</th><th>Geleneksel Deserialize</th><th>JsonSafeReader</th></tr>
@@ -459,12 +459,12 @@
     </table>
   </div>
 </section>
-
+ 
 <section id="features">
   <div class="wrap">
     <span class="tag">öne çıkan özellikler</span>
     <h2 class="h">Tek API altında birleşen hız, düşük bellek ve dayanıklılık</h2>
-
+ 
     <div class="grid-features">
       <div class="feature"><div class="ic">🚀</div><h4>Target-driven parsing</h4><p>Yalnızca belirlediğin property'leri okur, geri kalanını <code style="color:var(--muted)">reader.Skip()</code> ile geçer.</p></div>
       <div class="feature"><div class="ic">🌊</div><h4>Chunk-based streaming</h4><p>4096 byte'lık parçalar halinde okur; tüm stream'i tek seferde belleğe almaz.</p></div>
@@ -481,7 +481,7 @@
     </div>
   </div>
 </section>
-
+ 
 <section id="architecture">
   <div class="wrap">
     <span class="tag">mimari</span>
@@ -519,7 +519,7 @@ String Input      Byte Input       Stream Input
             ▼                     ▼
      JsonDocument          Direct Deserialize&lt;T&gt;</pre>
     </div>
-
+ 
     <div class="usecase-grid">
       <div class="usecase"><div class="n">01</div><h4>Büyük JSON dosyaları</h4><p>100 MB — 1 GB+ boyutundaki kaynaklarda yalnızca gereken alanların okunması.</p></div>
       <div class="usecase"><div class="n">02</div><h4>Büyük API response'ları</h4><p>Devasa bir REST response'undan tek bir property'nin çıkarılması.</p></div>
@@ -532,13 +532,13 @@ String Input      Byte Input       Stream Input
     </div>
   </div>
 </section>
-
+ 
 <section id="usage">
   <div class="wrap">
     <span class="tag">kullanım</span>
     <h2 class="h">Birkaç satırda hedefe git</h2>
     <p class="section-intro">Kaynak kodu projene dahil et: <code style="color:var(--mint)">using DSO.Core.JsonSafeReader;</code></p>
-
+ 
     <div class="code-tabs">
       <div class="tab-bar" id="tabbar">
         <button class="tab-btn active" data-tab="t1">String'den okuma</button>
@@ -549,7 +549,7 @@ String Input      Byte Input       Stream Input
         <button class="tab-btn" data-tab="t6">appsettings.json</button>
       </div>
       <div class="tab-panels">
-
+ 
         <div class="tab-panel active" id="t1">
           <h5>1 · Yalnızca ihtiyacın olan property'yi oku</h5>
 <pre class="code"><span class="kw">string</span> json = <span class="str">"""
@@ -558,13 +558,13 @@ String Input      Byte Input       Stream Input
     "order":    { "OrderId": 5001, "Total": 199.90 }
 }
 """</span>;
-
+ 
 <span class="ty">JsonElement</span>? customer =
     <span class="ty">JsonSafeReader</span>.<span class="fn">ReadJsonFromString</span>(
         json,
         <span class="kw">new</span>[] { <span class="str">"customer"</span> });</pre>
         </div>
-
+ 
         <div class="tab-panel" id="t2">
           <h5>2 · JSON'u doğrudan bir tipe deserialize et</h5>
 <pre class="code"><span class="kw">public class</span> <span class="ty">Customer</span>
@@ -572,40 +572,40 @@ String Input      Byte Input       Stream Input
     <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
     <span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="str">string.Empty</span>;
 }
-
+ 
 <span class="ty">Customer</span>? customer =
     <span class="ty">JsonSafeReader</span>.<span class="fn">DeserializeFromString</span>&lt;<span class="ty">Customer</span>&gt;(
         json,
         <span class="kw">new</span>[] { <span class="str">"customer"</span> });
-
+ 
 <span class="cm">// JSON → JsonDocument → JsonElement → GetRawText() → Deserialize
 // zincirini atlar; doğrudan JsonSerializer.Deserialize(ref reader, options) kullanır.</span></pre>
         </div>
-
+ 
         <div class="tab-panel" id="t3">
           <h5>3 · Byte array'den okuma</h5>
 <pre class="code"><span class="kw">byte</span>[] jsonBytes = <span class="ty">Encoding</span>.UTF8.<span class="fn">GetBytes</span>(json);
-
+ 
 <span class="ty">JsonElement</span>? customer =
     <span class="ty">JsonSafeReader</span>.<span class="fn">ReadJsonFromBytes</span>(
         jsonBytes,
         <span class="kw">new</span>[] { <span class="str">"customer"</span> });</pre>
         </div>
-
+ 
         <div class="tab-panel" id="t4">
           <h5>4 · Stream'den doğrudan tipe deserialize</h5>
 <pre class="code"><span class="kw">await using</span> <span class="ty">FileStream</span> stream =
     <span class="ty">File</span>.<span class="fn">OpenRead</span>(<span class="str">"large-data.json"</span>);
-
+ 
 <span class="ty">Customer</span>? customer =
     <span class="kw">await</span> <span class="ty">JsonSafeReader</span>.<span class="fn">DeserializeFromStreamAsync</span>&lt;<span class="ty">Customer</span>&gt;(
         stream,
         <span class="kw">new</span>[] { <span class="str">"customer"</span> });
-
+ 
 <span class="cm">// büyük token'lar için opsiyonel limit:
 // maxBufferSize: 8 * 1024 * 1024</span></pre>
         </div>
-
+ 
         <div class="tab-panel" id="t5">
           <h5>5 · Belirli alanları atla</h5>
 <pre class="code"><span class="ty">JsonElement</span>? result =
@@ -613,28 +613,28 @@ String Input      Byte Input       Stream Input
         json,
         <span class="ty">Array</span>.Empty&lt;<span class="kw">string</span>&gt;(),
         <span class="str">"logs"</span>, <span class="str">"attachments"</span>, <span class="str">"audit"</span>);
-
+ 
 <span class="cm">// belirtilen property'ler reader.Skip() ile geçilir,
 // büyük alt ağaçlar application seviyesinde hiç oluşmaz.</span></pre>
         </div>
-
+ 
         <div class="tab-panel" id="t6">
           <h5>6 · appsettings.json'dan section okuma</h5>
 <pre class="code"><span class="ty">JsonElement</span> settings =
     <span class="ty">JsonSafeReader</span>.<span class="fn">GetAppSetting</span>();
-
+ 
 <span class="ty">JsonElement</span>? database =
     <span class="ty">JsonSafeReader</span>.<span class="fn">ReadSectionFromAppSetting</span>(<span class="str">"Database"</span>);
-
+ 
 <span class="cm">// async ve dosya adı belirtilen varyantlar da mevcuttur:
 // GetAppSettingWithFileNameAsync("production")</span></pre>
         </div>
-
+ 
       </div>
     </div>
   </div>
 </section>
-
+ 
 <section id="reliability">
   <div class="wrap">
     <span class="tag">güvenlik ve dayanıklılık</span>
@@ -661,12 +661,12 @@ String Input      Byte Input       Stream Input
     </div>
   </div>
 </section>
-
+ 
 <section id="api">
   <div class="wrap">
     <span class="tag">api referansı</span>
     <h2 class="h">Namespace: <span style="color:var(--amber)">DSO.Core.JsonSafeReader</span></h2>
-
+ 
     <div class="api-list">
       <details class="api-group" open>
         <summary>JSON Element Reading <span class="count">3 metod</span> <span class="arrow">▸</span></summary>
@@ -676,7 +676,7 @@ String Input      Byte Input       Stream Input
 <span class="m">ReadJsonFromStreamAsync</span>(Stream stream, string[] targetElements, string[]? excludeElementNames = null, int maxBufferSize = ...)</pre>
         </div>
       </details>
-
+ 
       <details class="api-group">
         <summary>Generic Deserialization <span class="count">3 metod</span> <span class="arrow">▸</span></summary>
         <div class="api-body">
@@ -685,7 +685,7 @@ String Input      Byte Input       Stream Input
 <span class="m">DeserializeFromStreamAsync</span>&lt;T&gt;(Stream stream, string[] targetElements, string[]? excludeElementNames = null, JsonSerializerOptions? options = null, int maxBufferSize = ...)</pre>
         </div>
       </details>
-
+ 
       <details class="api-group">
         <summary>Section Reading <span class="count">3 metod</span> <span class="arrow">▸</span></summary>
         <div class="api-body">
@@ -694,7 +694,7 @@ String Input      Byte Input       Stream Input
 <span class="m">ReadSectionAsElementFromFilePathAsync</span>(string filePath, string targetPropertyName, int maxBufferSize = ...)</pre>
         </div>
       </details>
-
+ 
       <details class="api-group">
         <summary>App Settings <span class="count">8 metod</span> <span class="arrow">▸</span></summary>
         <div class="api-body">
@@ -708,7 +708,7 @@ String Input      Byte Input       Stream Input
 <span class="m">ReadSectionFromAppSettingAsync</span>(string name)</pre>
         </div>
       </details>
-
+ 
       <details class="api-group">
         <summary>Project Settings <span class="count">4 metod</span> <span class="arrow">▸</span></summary>
         <div class="api-body">
@@ -721,7 +721,7 @@ String Input      Byte Input       Stream Input
     </div>
   </div>
 </section>
-
+ 
 <section id="install" style="border-bottom:none;">
   <div class="wrap">
     <span class="tag">kurulum</span>
@@ -734,7 +734,7 @@ String Input      Byte Input       Stream Input
       <div class="tab-panels">
         <div class="tab-panel active" style="display:block;">
 <pre class="code"><span class="kw">using</span> <span class="ty">DSO.Core.JsonSafeReader</span>;
-
+ 
 <span class="ty">JsonElement</span>? result =
     <span class="ty">JsonSafeReader</span>.<span class="fn">ReadJsonFromString</span>(
         json,
@@ -744,7 +744,7 @@ String Input      Byte Input       Stream Input
     </div>
   </div>
 </section>
-
+ 
 <footer>
   <div class="wrap">
     <div class="foot-grid">
@@ -777,7 +777,7 @@ String Input      Byte Input       Stream Input
     </div>
   </div>
 </footer>
-
+ 
 <script>
   // Build the animated chunk stream in the hero
   const lane = document.getElementById('lane');
@@ -801,13 +801,13 @@ String Input      Byte Input       Stream Input
     el.style.animationDelay = (i * 1.6) + 's';
     lane.appendChild(el);
   });
-
+ 
   // reveal on scroll
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
   }, { threshold: 0.2 });
   document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
-
+ 
   // tabs
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -821,6 +821,7 @@ String Input      Byte Input       Stream Input
     });
   });
 </script>
-
+ 
 </body>
 </html>
+ 
